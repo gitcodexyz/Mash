@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASH | Since July 21, 2020</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,400;1,900&family=Cinzel:wght@400;900&family=Montserrat:wght@100;300;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --obsidian: #030000;
+            --velvet-red: #cc0000;
+            --soft-red: #ff3333;
+            --silk: #f4f4f4;
+        }
+
+        body {
+            background: var(--obsidian);
+            color: var(--silk);
+            font-family: 'Montserrat', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Heart Galaxy Background */
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        #vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, var(--obsidian) 120%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Main Container */
+        #stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            filter: blur(15px);
+            transform: scale(0.85) translateY(20px);
+            transition: all 1.8s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            filter: blur(0px);
+            transform: scale(1) translateY(0);
+        }
+
+        /* Letter Styling */
+        .initial {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(8rem, 40vw, 22rem);
+            font-weight: 900;
+            line-height: 0.8;
+            background: linear-gradient(to bottom, #fff 20%, var(--velvet-red) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 40px rgba(204, 0, 0, 0.4));
+        }
+
+        .concept {
+            font-family: 'Bodoni Moda', serif;
+            font-style: italic;
+            font-size: clamp(1.5rem, 6vw, 3rem);
+            letter-spacing: 0.2em;
+            margin: 10px 0;
+        }
+
+        /* Counter Styling */
+        #counter-box {
+            margin-top: 20px;
+            padding: 15px 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .days-value {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--soft-red);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .days-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Poem Styling */
+        .poem-line {
+            font-family: 'Bodoni Moda', serif;
+            font-style: italic;
+            font-size: 1.4rem;
+            margin: 8px 0;
+            letter-spacing: 0.1em;
+            color: var(--silk);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.8s ease;
+        }
+
+        .active .poem-line {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .active .poem-line:nth-child(1) { transition-delay: 0.2s; }
+        .active .poem-line:nth-child(2) { transition-delay: 0.4s; }
+        .active .poem-line:nth-child(3) { transition-delay: 0.6s; }
+        .active .poem-line:nth-child(4) { transition-delay: 0.8s; }
+
+        /* Bottom Controls */
+        .controls {
+            position: fixed;
+            bottom: 8%;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            color: #fff;
+            padding: 18px 45px;
+            font-size: 0.6rem;
+            letter-spacing: 1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.5s;
+            border-radius: 2px;
+        }
+
+        .action-btn:hover {
+            background: var(--velvet-red);
+            border-color: var(--velvet-red);
+            box-shadow: 0 0 30px rgba(204, 0, 0, 0.5);
+            letter-spacing: 1.2em;
+        }
+
+        .mash-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(5rem, 18vw, 12rem);
+            letter-spacing: 0.1em;
+            background: linear-gradient(45deg, #fff, var(--velvet-red), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="galaxy"></canvas>
+    <div id="vignette"></div>
+
+    <div id="stage">
+        <!-- Start Date Slide -->
+        <div class="slide active">
+            <p class="days-label" style="margin-bottom: 20px;">The Journey Began</p>
+            <h1 class="concept" style="font-size: 3rem;">July 21, 2020</h1>
+            <div id="counter-box">
+                <span class="days-value" id="day-counter">0</span>
+                <span class="days-label">Days of Connection</span>
+            </div>
+        </div>
+
+        <!-- M -->
+        <div class="slide">
+            <h1 class="initial">M</h1>
+            <p class="concept">The Magnetism</p>
+            <p class="days-label">Forces that cannot stay apart</p>
+        </div>
+
+        <!-- A -->
+        <div class="slide">
+            <h1 class="initial">A</h1>
+            <p class="concept">The Affinity</p>
+            <p class="days-label">A natural kinship of spirits</p>
+        </div>
+
+        <!-- S -->
+        <div class="slide">
+            <h1 class="initial">S</h1>
+            <p class="concept">The Soul</p>
+            <p class="days-label">A deeper shared consciousness</p>
+        </div>
+
+        <!-- H -->
+        <div class="slide">
+            <h1 class="initial">H</h1>
+            <p class="concept">The Home</p>
+            <p class="days-label">Every road ends in your heart</p>
+        </div>
+
+        <!-- Finale -->
+        <div class="slide">
+            <h1 class="mash-title">MASH</h1>
+            <p class="concept">Eternal Synthesis</p>
+            <p class="days-label">Beyond Time. Beyond Words.</p>
+        </div>
+
+        <!-- Poem Slide -->
+        <div class="slide">
+            <div style="margin-bottom: 30px;">
+                <p class="poem-line">Two souls, one flame,</p>
+                <p class="poem-line">No distance, no name.</p>
+                <p class="poem-line">From then, until ever,</p>
+                <p class="poem-line">Bound tight, apart never.</p>
+            </div>
+            <p class="days-label" style="color: var(--soft-red); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">The Infinite Ritual</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="action-btn" id="next">Next</button>
+    </div>
+
+    <script>
+        // Date Logic
+        const startDate = new Date('2020-07-21T00:00:00');
+        const counterEl = document.getElementById('day-counter');
+
+        function updateCounter() {
+            const now = new Date();
+            const diff = now - startDate;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            counterEl.textContent = days.toLocaleString();
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        // Slide Logic
+        const slides = document.querySelectorAll('.slide');
+        const nextBtn = document.getElementById('next');
+        let index = 0;
+
+        nextBtn.addEventListener('click', () => {
+            slides[index].classList.remove('active');
+            index = (index + 1) % slides.length;
+            slides[index].classList.add('active');
+            
+            if(index === slides.length - 1) {
+                nextBtn.textContent = "Bound";
+            } else if(index === slides.length - 2) {
+                nextBtn.textContent = "Final Pulse";
+            } else {
+                nextBtn.textContent = "Next";
+            }
+
+            burst();
+        });
+
+        // Heart Galaxy Logic
+        const canvas = document.getElementById('galaxy');
+        const ctx = canvas.getContext('2d');
+        let hearts = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class StellarHeart {
+            constructor(x, y, isBurst = false) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || Math.random() * canvas.height;
+                this.size = Math.random() * (isBurst ? 8 : 2.5) + 0.5;
+                this.vx = isBurst ? (Math.random() - 0.5) * 15 : (Math.random() - 0.5) * 0.4;
+                this.vy = isBurst ? (Math.random() - 0.5) * 15 : (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random();
+                this.isBurst = isBurst;
+                this.pulse = Math.random() * 0.05;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.globalAlpha = this.opacity;
+                
+                ctx.beginPath();
+                const s = this.size;
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-s, -s, -s * 1.5, s / 2, 0, s * 1.5);
+                ctx.bezierCurveTo(s * 1.5, s / 2, s, -s, 0, 0);
+                
+                ctx.fillStyle = "#cc0000";
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#ff0000";
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if(this.isBurst) {
+                    this.opacity -= 0.01;
+                } else {
+                    this.opacity += this.pulse;
+                    if(this.opacity > 1 || this.opacity < 0.2) this.pulse *= -1;
+                    
+                    if(this.x < 0) this.x = canvas.width;
+                    if(this.x > canvas.width) this.x = 0;
+                    if(this.y < 0) this.y = canvas.height;
+                    if(this.y > canvas.height) this.y = 0;
+                }
+            }
+        }
+
+        function init() {
+            for(let i=0; i<200; i++) hearts.push(new StellarHeart());
+        }
+
+        function burst() {
+            for(let i=0; i<40; i++) {
+                hearts.push(new StellarHeart(window.innerWidth/2, window.innerHeight/2, true));
+            }
+        }
+
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts = hearts.filter(h => h.opacity > 0);
+            hearts.forEach(h => { h.update(); h.draw(); });
+            if(hearts.length < 200) hearts.push(new StellarHeart());
+            requestAnimationFrame(loop);
+        }
+
+        init();
+        loop();
+    </script>
+</body>
+  </html>
